@@ -1,15 +1,29 @@
 using System.Text;
 using CampusFest.Api.Data;
+using CampusFest.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Serilog
+builder.Host.UseSerilog((context, configuration) =>
+{
+    configuration.ReadFrom.Configuration(
+        context.Configuration
+    );
+});
 
 // Controllers and OpenAPI
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+// Global Exception Handling
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // Database
 builder.Services.AddDbContext<FestDbContext>(options =>
@@ -18,7 +32,7 @@ builder.Services.AddDbContext<FestDbContext>(options =>
     )
 );
 
-// CORS for Angular
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Angular", policy =>
@@ -29,9 +43,11 @@ builder.Services.AddCors(options =>
     });
 });
 
-// JWT configuration
+// JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]
-    ?? throw new InvalidOperationException("JWT key is missing.");
+    ?? throw new InvalidOperationException(
+        "JWT key is missing."
+    );
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -45,12 +61,16 @@ builder.Services
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
 
-                ValidIssuer = builder.Configuration["Jwt:Issuer"],
-                ValidAudience = builder.Configuration["Jwt:Audience"],
+                ValidIssuer =
+                    builder.Configuration["Jwt:Issuer"],
 
-                IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(jwtKey)
-                ),
+                ValidAudience =
+                    builder.Configuration["Jwt:Audience"],
+
+                IssuerSigningKey =
+                    new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwtKey)
+                    ),
 
                 ClockSkew = TimeSpan.Zero
             };
@@ -59,6 +79,11 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+// Middleware Pipeline
+app.UseSerilogRequestLogging();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
@@ -69,6 +94,7 @@ if (app.Environment.IsDevelopment())
 app.UseCors("Angular");
 
 app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();

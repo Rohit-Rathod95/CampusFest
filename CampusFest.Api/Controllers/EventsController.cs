@@ -144,4 +144,10 @@ public class EventsController(FestDbContext db) : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("test-error")]
+public IActionResult TestError()
+{
+    throw new Exception("Testing global exception handler");
+}
 }
