@@ -3,6 +3,7 @@ using CampusFest.Api.Dtos;
 using CampusFest.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CampusFest.Api.Controllers;
 
@@ -10,7 +11,7 @@ namespace CampusFest.Api.Controllers;
 [Route("api/[controller]")]
 public class EventsController(FestDbContext db) : ControllerBase
 {
-    // GET: api/events
+    // GET: api/events — Public
     [HttpGet]
     public async Task<IActionResult> GetAll(
         string? category,
@@ -44,7 +45,7 @@ public class EventsController(FestDbContext db) : ControllerBase
         return Ok(events.Select(e => e.ToDto()));
     }
 
-    // GET: api/events/1
+    // GET: api/events/1 — Public
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -58,7 +59,8 @@ public class EventsController(FestDbContext db) : ControllerBase
         return Ok(festEvent.ToDto());
     }
 
-    // POST: api/events
+    // POST: api/events — Admin only
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(SaveEventDto dto)
     {
@@ -82,7 +84,8 @@ public class EventsController(FestDbContext db) : ControllerBase
         );
     }
 
-    // PUT: api/events/1
+    // PUT: api/events/1 — Admin only
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -125,7 +128,8 @@ public class EventsController(FestDbContext db) : ControllerBase
         return NoContent();
     }
 
-    // DELETE: api/events/1
+    // DELETE: api/events/1 — Admin only
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
