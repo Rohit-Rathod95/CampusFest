@@ -1,0 +1,101 @@
+<section class="admin-page page-shell">
+  <div class="admin-heading">
+    <div>
+      <span class="eyebrow">CampusFest administration</span>
+      <h1>Dashboard</h1>
+      <p>Here’s what’s happening across your campus events.</p>
+    </div>
+    <a class="button button--primary" routerLink="/admin/events/new"><span aria-hidden="true">＋</span> Create event</a>
+  </div>
+
+  @if (loading()) {
+    <div class="stat-grid" aria-label="Loading dashboard">
+      @for (item of [1, 2, 3, 4]; track item) { <div class="stat-skeleton"><i></i><b></b><span></span></div> }
+    </div>
+    <div class="table-skeleton"><i></i><i></i><i></i><i></i><i></i></div>
+  } @else if (loadError()) {
+    <div class="empty-state empty-state--error">
+      <span class="empty-state__icon">!</span>
+      <h2>Dashboard unavailable</h2>
+      <p>{{ loadError() }}</p>
+      <button class="button button--outline" type="button" (click)="loadDashboard()">Try again</button>
+    </div>
+  } @else {
+    <div class="stat-grid">
+      <article class="stat-card">
+        <div class="stat-card__top"><span>Total events</span><span class="stat-icon stat-icon--purple">▦</span></div>
+        <strong>{{ events().length }}</strong><small>Across all categories</small>
+      </article>
+      <article class="stat-card">
+        <div class="stat-card__top"><span>Total registrations</span><span class="stat-icon stat-icon--blue">↗</span></div>
+        <strong>{{ totalRegistrations() }}</strong><small>Seats reserved to date</small>
+      </article>
+      <article class="stat-card">
+        <div class="stat-card__top"><span>Available seats</span><span class="stat-icon stat-icon--green">＋</span></div>
+        <strong>{{ availableSeats() }}</strong><small>Across all active events</small>
+      </article>
+      <article class="stat-card">
+        <div class="stat-card__top"><span>Full events</span><span class="stat-icon stat-icon--orange">◷</span></div>
+        <strong>{{ fullEvents() }}</strong><small>At capacity</small>
+      </article>
+    </div>
+
+    <section class="category-overview">
+      <div class="subsection-title"><div><span class="eyebrow">At a glance</span><h2>By category</h2></div></div>
+      <div class="category-stat-grid">
+        @for (stat of categoryStats(); track stat.category) {
+          <article class="category-stat">
+            <span class="category-dot" [class]="'category-dot category-dot--' + stat.category.toLowerCase()"></span>
+            <div><h3>{{ stat.category }}</h3><p>{{ stat.eventCount }} {{ stat.eventCount === 1 ? 'event' : 'events' }} · {{ stat.registrations }} registrations</p></div>
+            <span class="category-stat__arrow" aria-hidden="true">↗</span>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="event-management">
+      <div class="management-heading">
+        <div><span class="eyebrow">Your calendar</span><h2>Manage events <span>{{ filteredEvents().length }}</span></h2></div>
+        <a class="button button--primary button--small create-mobile" routerLink="/admin/events/new">＋ New event</a>
+      </div>
+      <div class="table-toolbar">
+        <div class="category-tabs" role="group" aria-label="Filter events by category">
+          @for (category of categories; track category) {
+            <button type="button" class="category-tab" [class.category-tab--active]="selectedCategory() === category" (click)="setCategory(category)">{{ category }}</button>
+          }
+        </div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input #searchInput type="search" placeholder="Search events" aria-label="Search events" [value]="searchText()" (input)="setSearch(searchInput.value)" /></label>
+      </div>
+      @if (events().length === 0) {
+        <div class="empty-state">
+          <span class="empty-state__icon">✦</span><h2>No events have been created</h2>
+          <p>Start building your campus calendar with your first event.</p>
+          <a class="button button--primary" routerLink="/admin/events/new">Create your first event</a>
+        </div>
+      } @else if (filteredEvents().length === 0) {
+        <div class="empty-state empty-state--compact"><h2>No events found</h2><p>Try a different search or category.</p></div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Event</th><th>Category</th><th>Starts</th><th>Capacity</th><th>Registered</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+              @for (event of filteredEvents(); track event.id) {
+                <tr>
+                  <td><div class="event-name"><span class="event-name__icon" [class]="'event-name__icon event-name__icon--' + event.category.toLowerCase()">✦</span><span><strong>{{ event.title }}</strong><small>{{ event.venue }}</small></span></div></td>
+                  <td><span class="table-category" [class]="'table-category table-category--' + event.category.toLowerCase()">{{ event.category }}</span></td>
+                  <td>{{ event.startsAt | date:'MMM d, y · h:mm a' }}</td>
+                  <td>{{ event.capacity }}</td>
+                  <td>{{ availabilityById().get(event.id)?.registeredCount ?? '—' }}</td>
+                  <td><div class="row-actions">
+                    <a class="icon-button" [routerLink]="['/admin/events', event.id, 'edit']" [attr.aria-label]="'Edit ' + event.title" title="Edit event">✎</a>
+                    <button class="icon-button icon-button--delete" type="button" [disabled]="deletingId() === event.id" [attr.aria-label]="'Delete ' + event.title" title="Delete event" (click)="deleteEvent(event)">×</button>
+                  </div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</section>

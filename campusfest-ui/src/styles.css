@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+  --primary: #6254c2;
+  --primary-dark: #4c40a6;
+  --text: #252438;
+  --muted: #777688;
+  --border: #e7e6ed;
+  --shadow-sm: 0 4px 14px rgba(37, 36, 56, 0.06);
+  --shadow-md: 0 12px 30px rgba(37, 36, 56, 0.1);
+  --shadow-lg: 0 16px 42px rgba(37, 36, 56, 0.14);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button,input,select { font: inherit; }
+button { color: inherit; }
+a { color: inherit; }
+.button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.62rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.button:hover:not(:disabled) { transform: translateY(-1px); }
+.button:focus-visible,.icon-button:focus-visible,.category-tab:focus-visible,.menu-toggle:focus-visible { outline: 3px solid #948be866; outline-offset: 2px; }
+.button:disabled { cursor: not-allowed; }
+.button--primary { background: var(--primary); color: #fff; }
+.button--primary:hover:not(:disabled) { background: var(--primary-dark); }
+.button--outline { border-color: var(--border); background: #fff; color: #4f4d60; }
+.button--outline:hover:not(:disabled) { border-color: #c9c4ed; background: #faf9ff; color: var(--primary); }
+.button--small { min-height: 36px; padding: 0.48rem 0.75rem; font-size: 0.75rem; }
+.button--light { background: #fff; color: #37305f; }
+.button--light:hover:not(:disabled) { background: #f0edff; }
+::selection { background: #ddd8ff; color: #24203d; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

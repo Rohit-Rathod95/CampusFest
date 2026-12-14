@@ -5,6 +5,9 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
+!**/.env.example
 
 # User-specific files
 *.rsuser
@@ -64,6 +67,26 @@ BenchmarkDotNet.Artifacts/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+
+# JavaScript and Angular build output
+**/node_modules/
+**/dist/
+**/out-tsc/
+**/.angular/cache/
+**/coverage/
+
+# Machine-specific configuration and secrets
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/appsettings.*.secrets.json
+**/secrets*.json
+*.pem
+*.key
+*.crt
+*.p12
+
+# Keep credentials in .NET User Secrets or a local environment file.
+# Shared appsettings files must contain non-sensitive defaults only.
 
 # Tye
 .tye/

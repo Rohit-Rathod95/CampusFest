@@ -1,0 +1,52 @@
+<section class="registrations-page page-shell">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Your CampusFest</span>
+      <h1>My registrations</h1>
+      <p>All the moments you’ve signed up for, in one place.</p>
+    </div>
+    <a class="button button--outline" routerLink="/">Explore events <span aria-hidden="true">→</span></a>
+  </div>
+
+  @if (loading()) {
+    <div class="registration-list" aria-label="Loading registrations">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="registration-skeleton"><span></span><div><i></i><i></i></div><b></b></div>
+      }
+    </div>
+  } @else if (loadError()) {
+    <div class="empty-state empty-state--error">
+      <span class="empty-state__icon">!</span>
+      <h2>Couldn’t load your registrations</h2>
+      <p>{{ loadError() }}</p>
+      <button class="button button--outline" type="button" (click)="loadRegistrations()">Try again</button>
+    </div>
+  } @else if (registrations().length === 0) {
+    <div class="empty-state">
+      <span class="empty-state__icon">✦</span>
+      <h2>Your next campus moment is waiting</h2>
+      <p>You haven’t registered for any events yet. Explore the calendar and find something you’ll love.</p>
+      <a class="button button--primary" routerLink="/">Browse events <span aria-hidden="true">→</span></a>
+    </div>
+  } @else {
+    <div class="registrations-summary">
+      <span class="summary-icon">✓</span>
+      <span><strong>{{ registrations().length }} upcoming {{ registrations().length === 1 ? 'registration' : 'registrations' }}</strong><small>Make sure it’s on your calendar.</small></span>
+    </div>
+    <div class="registration-list">
+      @for (registration of registrations(); track registration.id) {
+        <article class="registration-card">
+          <div class="registration-card__icon" aria-hidden="true">✦</div>
+          <div class="registration-card__details">
+            <span class="registration-card__label">CAMPUS EVENT</span>
+            <h2>{{ registration.eventTitle }}</h2>
+            <p>Registered {{ registration.registeredAt | date:'MMM d, y · h:mm a' }}</p>
+          </div>
+          <button class="button button--danger-outline" type="button" [disabled]="cancellingId() === registration.eventId" (click)="cancel(registration)">
+            {{ cancellingId() === registration.eventId ? 'Cancelling…' : 'Cancel registration' }}
+          </button>
+        </article>
+      }
+    </div>
+  }
+</section>

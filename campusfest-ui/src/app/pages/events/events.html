@@ -1,0 +1,115 @@
+<section class="hero">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <span class="eyebrow"><span class="eyebrow__dot"></span> Your campus, in full colour</span>
+      <h1>Make room for<br /><span>something unforgettable.</span></h1>
+      <p>Find your people, try something new, and make the most of every moment on campus.</p>
+      <a class="button button--primary hero__cta" href="#events">Explore upcoming events <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <div class="art-card art-card--back"><span>✦</span></div>
+      <div class="art-card art-card--front">
+        <div class="art-card__top"><span class="art-card__dot"></span><span class="art-card__dot"></span><span class="art-card__dot"></span></div>
+        <div class="art-card__spark">✳</div>
+        <div class="art-card__line art-card__line--wide"></div>
+        <div class="art-card__line"></div>
+        <div class="art-card__footer"><span>MAKE IT<br />HAPPEN</span><span class="art-card__arrow">↗</span></div>
+      </div>
+      <span class="hero__floating hero__floating--one">meet • create • play</span>
+      <span class="hero__floating hero__floating--two">✦</span>
+    </div>
+  </div>
+  <div class="hero__bottom">
+    <span>Good things are happening here</span>
+    <span class="hero__scroll">Scroll to explore <span aria-hidden="true">↓</span></span>
+  </div>
+</section>
+
+<section class="events-section page-shell" id="events">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Campus calendar</span>
+      <h2>Find your next thing</h2>
+      <p>From big ideas to game day, there’s a place for you.</p>
+    </div>
+    <span class="event-count">{{ events().length }} events to explore</span>
+  </div>
+
+  <div class="event-toolbar">
+    <div class="category-tabs" role="group" aria-label="Filter by category">
+      @for (category of categories; track category) {
+        <button type="button" class="category-tab" [class.category-tab--active]="selectedCategory() === category" (click)="setCategory(category)">
+          {{ category }}
+        </button>
+      }
+    </div>
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input #searchInput type="search" placeholder="Search events or venues" aria-label="Search events or venues" [value]="searchText()" (input)="setSearch(searchInput.value)" />
+      <kbd>⌘ K</kbd>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="event-grid" aria-label="Loading events">
+      @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
+        <article class="event-card skeleton-card">
+          <div class="skeleton skeleton__banner"></div>
+          <div class="skeleton__body"><div class="skeleton skeleton__line skeleton__line--short"></div><div class="skeleton skeleton__line"></div><div class="skeleton skeleton__line skeleton__line--medium"></div></div>
+        </article>
+      }
+    </div>
+  } @else if (loadError()) {
+    <div class="empty-state empty-state--error">
+      <span class="empty-state__icon">!</span>
+      <h3>Events didn’t load</h3>
+      <p>{{ loadError() }}</p>
+      <button class="button button--outline" type="button" (click)="loadEvents()">Try again</button>
+    </div>
+  } @else if (filteredEvents().length === 0) {
+    <div class="empty-state">
+      <span class="empty-state__icon">✦</span>
+      <h3>{{ events().length ? 'No events match that search' : 'The calendar is quiet for now' }}</h3>
+      <p>{{ events().length ? 'Try another category or search term.' : 'Check back soon for what’s happening on campus.' }}</p>
+      @if (events().length) {
+        <button class="button button--outline" type="button" (click)="setSearch(''); setCategory('All')">Clear filters</button>
+      }
+    </div>
+  } @else {
+    <div class="event-grid">
+      @for (event of filteredEvents(); track event.id) {
+        <article class="event-card">
+          <div [class]="'event-card__visual event-card__visual--' + event.category.toLowerCase()">
+            <span [class]="'category-badge category-badge--' + event.category.toLowerCase()">{{ event.category }}</span>
+            <span class="event-card__visual-mark" aria-hidden="true">{{ event.category.toLowerCase() === 'tech' ? '⌘' : event.category.toLowerCase() === 'sports' ? '↗' : '✳' }}</span>
+            <span class="event-card__visual-caption">CAMPUSFEST / {{ event.category.toUpperCase() }}</span>
+          </div>
+          <div class="event-card__content">
+            <div class="event-card__date">{{ event.startsAt | date:'EEE, MMM d · h:mm a' }}</div>
+            <h3>{{ event.title }}</h3>
+            <div class="event-card__venue"><span aria-hidden="true">⌖</span>{{ event.venue }}</div>
+            <div class="seat-info">
+              <div class="seat-info__labels"><span>Availability</span><span>{{ event.seatsLeft }} of {{ event.capacity }} left</span></div>
+              <div class="seat-bar" role="progressbar" [attr.aria-label]="event.seatsLeft + ' seats available'" [attr.aria-valuenow]="event.registeredCount" [attr.aria-valuemin]="0" [attr.aria-valuemax]="event.capacity">
+                <span [style.width.%]="seatPercentage(event)"></span>
+              </div>
+            </div>
+            @if (auth.hasRole('Admin')) {
+              <a class="button button--outline event-card__action" routerLink="/admin">Manage event <span aria-hidden="true">→</span></a>
+            } @else {
+              <button class="button event-card__action" [class.button--outline]="event.seatsLeft <= 0" [class.button--primary]="event.seatsLeft > 0" type="button" [disabled]="event.seatsLeft <= 0 || registeringEventId() === event.id" (click)="register(event)">
+                @if (event.seatsLeft <= 0) { Event full } @else if (registeringEventId() === event.id) { Registering… } @else if (auth.hasRole('Student')) { Register for event } @else { Sign in to register }
+                @if (event.seatsLeft > 0) { <span aria-hidden="true">→</span> }
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+<section class="closing-banner page-shell">
+  <div><span class="eyebrow">A campus full of possibility</span><h2>Show up. Join in. Make it yours.</h2></div>
+  <a class="button button--light" href="#events">Find an event <span aria-hidden="true">→</span></a>
+</section>

@@ -1,0 +1,47 @@
+<section class="login-page">
+  <div class="login-aside">
+    <a class="login-brand" routerLink="/"><span class="login-brand__mark">C</span>Campus<span>Fest</span></a>
+    <div class="login-aside__copy">
+      <span class="eyebrow">Campus life, connected</span>
+      <h1>Find your people.<br /><span>Find your thing.</span></h1>
+      <p>Your next favourite campus moment is just around the corner.</p>
+    </div>
+    <div class="login-aside__note"><span>✦</span> Good things happen when you show up.</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-form-wrap">
+      <a class="back-link" routerLink="/">← <span>Back to events</span></a>
+      <div class="form-heading">
+        <span class="form-kicker">Welcome back</span>
+        <h2>Sign in to CampusFest</h2>
+        <p>Use your campus account to continue.</p>
+      </div>
+      @if (sessionExpired()) {
+        <div class="notice notice--warning" role="status">Your session has expired. Please sign in again.</div>
+      }
+      @if (errorMessage()) {
+        <div class="notice notice--error" role="alert">{{ errorMessage() }}</div>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="form-field">
+          <span>Email address</span>
+          <input type="email" formControlName="email" autocomplete="username" placeholder="you@college.edu" [class.input--invalid]="form.controls.email.invalid && form.controls.email.touched" />
+          @if (form.controls.email.invalid && (form.controls.email.touched || submitted())) {
+            <small class="field-error">{{ form.controls.email.hasError('required') ? 'Email is required.' : 'Enter a valid email address.' }}</small>
+          }
+        </label>
+        <label class="form-field">
+          <span>Password</span>
+          <input type="password" formControlName="password" autocomplete="current-password" placeholder="Enter your password" [class.input--invalid]="form.controls.password.invalid && form.controls.password.touched" />
+          @if (form.controls.password.invalid && (form.controls.password.touched || submitted())) {
+            <small class="field-error">Password is required.</small>
+          }
+        </label>
+        <button class="button button--primary login-submit" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Signing in…' : 'Sign in' }} <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <p class="login-footnote">Your account is securely verified by CampusFest.</p>
+    </div>
+  </div>
+</section>

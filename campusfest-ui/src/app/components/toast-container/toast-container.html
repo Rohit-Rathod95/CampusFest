@@ -1,0 +1,11 @@
+<div class="toast-stack" aria-live="polite" aria-atomic="false">
+  @for (message of toast.messages(); track message.id) {
+    <div [class]="'toast toast--' + message.kind" role="status">
+      <span class="toast__mark" aria-hidden="true">
+        {{ message.kind === 'success' ? '✓' : message.kind === 'error' ? '!' : 'i' }}
+      </span>
+      <p>{{ message.message }}</p>
+      <button type="button" class="toast__close" aria-label="Dismiss notification" (click)="toast.dismiss(message.id)">×</button>
+    </div>
+  }
+</div>

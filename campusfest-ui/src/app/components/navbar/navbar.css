@@ -1,0 +1,30 @@
+:host { display: block; }
+
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  border-bottom: 1px solid rgba(226, 229, 239, 0.88);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+}
+.nav-container { display: flex; min-height: 72px; width: min(1200px, calc(100% - 3rem)); align-items: center; justify-content: space-between; margin: 0 auto; }
+.brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--text); font-size: 1.15rem; font-weight: 750; letter-spacing: -0.035em; text-decoration: none; }
+.brand__mark { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 9px; background: var(--primary); color: #fff; font-size: 1rem; }
+.brand__accent { color: var(--primary); }
+.nav-links { display: flex; align-items: center; gap: 1.75rem; }
+.nav-links > a:not(.button) { color: var(--muted); font-size: 0.9rem; font-weight: 550; text-decoration: none; transition: color 150ms ease; }
+.nav-links > a:not(.button):hover,.nav-links > a.nav-link--active { color: var(--primary); }
+.nav-user { max-width: 150px; overflow: hidden; color: var(--text); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.menu-toggle { display: none; }
+
+@media (max-width: 720px) {
+  .nav-container { min-height: 66px; width: calc(100% - 2rem); }
+  .menu-toggle { display: grid; width: 40px; height: 40px; align-content: center; justify-items: center; gap: 5px; border: 1px solid var(--border); border-radius: 10px; background: white; }
+  .menu-toggle span { width: 17px; height: 2px; border-radius: 2px; background: var(--text); }
+  .nav-links { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; align-items: stretch; gap: 0; padding: 0.65rem 1rem 1rem; border-bottom: 1px solid var(--border); background: #fff; box-shadow: var(--shadow-md); }
+  .nav-links--open { display: flex; flex-direction: column; }
+  .nav-links > a:not(.button) { padding: 0.85rem 0.5rem; }
+  .nav-links .button { margin-top: 0.6rem; }
+  .nav-user { max-width: none; padding: 0.85rem 0.5rem 0; }
+}

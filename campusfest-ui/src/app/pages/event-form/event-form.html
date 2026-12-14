@@ -1,0 +1,92 @@
+<section class="event-form-page page-shell">
+  <a class="back-link" routerLink="/admin">← <span>Back to dashboard</span></a>
+  <div class="form-layout">
+    <div class="form-main">
+      <div class="form-heading">
+        <span class="eyebrow">{{ isEdit() ? 'Event management' : 'Grow the campus calendar' }}</span>
+        <h1>{{ isEdit() ? 'Edit event' : 'Create an event' }}</h1>
+        <p>{{ isEdit() ? 'Update the details below. Your existing event version is preserved for safe updates.' : 'Add something worth showing up for. Your event will appear on the public calendar.' }}</p>
+      </div>
+
+      @if (loading()) {
+        <div class="form-skeleton"><i></i><i></i><i></i><i></i><i></i></div>
+      } @else if (loadError()) {
+        <div class="form-message form-message--error" role="alert">
+          <strong>Couldn’t load the event</strong><p>{{ loadError() }}</p>
+          <button class="button button--outline" type="button" (click)="loadEvent()">Try again</button>
+        </div>
+      } @else {
+        @if (saveError()) {
+          <div class="form-message" [class.form-message--conflict]="concurrencyConflict()" [class.form-message--error]="!concurrencyConflict()" role="alert">
+            <strong>{{ concurrencyConflict() ? 'This event has changed' : 'Couldn’t save changes' }}</strong>
+            <p>{{ saveError() }}</p>
+            @if (concurrencyConflict()) {
+              <button class="button button--outline" type="button" (click)="loadEvent()">Reload latest event</button>
+            }
+          </div>
+        }
+
+        <form class="event-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="form-section-title"><span>01</span><div><h2>Event details</h2><p>Give your event a name and a home.</p></div></div>
+
+          <label class="form-field form-field--full">
+            <span>Event title <b>*</b></span>
+            <input type="text" formControlName="title" maxlength="100" placeholder="e.g. Campus Innovation Summit" [class.input--invalid]="form.controls.title.invalid && (form.controls.title.touched || submitted())" />
+            @if (form.controls.title.invalid && (form.controls.title.touched || submitted())) {
+              <small class="field-error">{{ form.controls.title.hasError('required') ? 'Event title is required.' : 'Title must be 100 characters or fewer.' }}</small>
+            }
+          </label>
+
+          <div class="form-row">
+            <label class="form-field">
+              <span>Category <b>*</b></span>
+              <select formControlName="category" [class.input--invalid]="form.controls.category.invalid && (form.controls.category.touched || submitted())">
+                <option value="" disabled>Select a category</option>
+                @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+                @if (currentEvent(); as event) {
+                  @if (!isKnownCategory(event.category)) { <option [value]="event.category">{{ event.category }}</option> }
+                }
+              </select>
+              @if (form.controls.category.invalid && (form.controls.category.touched || submitted())) { <small class="field-error">Choose an event category.</small> }
+            </label>
+            <label class="form-field">
+              <span>Venue <b>*</b></span>
+              <input type="text" formControlName="venue" placeholder="e.g. Student Union Hall" [class.input--invalid]="form.controls.venue.invalid && (form.controls.venue.touched || submitted())" />
+              @if (form.controls.venue.invalid && (form.controls.venue.touched || submitted())) { <small class="field-error">Venue is required.</small> }
+            </label>
+          </div>
+
+          <div class="form-section-title form-section-title--spaced"><span>02</span><div><h2>When & capacity</h2><p>Set the start time and number of seats available.</p></div></div>
+          <div class="form-row">
+            <label class="form-field">
+              <span>Starts at <b>*</b></span>
+              <input type="datetime-local" formControlName="startsAt" [class.input--invalid]="form.controls.startsAt.invalid && (form.controls.startsAt.touched || submitted())" />
+              @if (form.controls.startsAt.invalid && (form.controls.startsAt.touched || submitted())) { <small class="field-error">Choose a start date and time.</small> }
+            </label>
+            <label class="form-field">
+              <span>Capacity <b>*</b></span>
+              <input type="number" formControlName="capacity" min="1" max="5000" [class.input--invalid]="form.controls.capacity.invalid && (form.controls.capacity.touched || submitted())" />
+              @if (form.controls.capacity.invalid && (form.controls.capacity.touched || submitted())) {
+                <small class="field-error">{{ form.controls.capacity.hasError('required') ? 'Capacity is required.' : 'Capacity must be between 1 and 5,000.' }}</small>
+              }
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <a class="button button--outline" routerLink="/admin">Cancel</a>
+            <button class="button button--primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create event' }} <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      }
+    </div>
+    <aside class="form-aside">
+      <div class="aside-card">
+        <span class="aside-card__icon">✦</span>
+        <span class="eyebrow">A helpful note</span>
+        <h2>Make it easy to say yes.</h2>
+        <p>Clear details help students find the right event and make a plan to be there.</p>
+        <ul><li><span>✓</span> Give it a clear, memorable title</li><li><span>✓</span> Add a venue students can find</li><li><span>✓</span> Choose a realistic capacity</li></ul>
+      </div>
+    </aside>
+  </div>
+</section>

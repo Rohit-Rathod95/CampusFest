@@ -1,0 +1,44 @@
+:host { display: block; min-height: calc(100vh - 72px); }
+.page-shell { width: min(1050px, calc(100% - 3rem)); margin: 0 auto; }
+.registrations-page { padding-top: 4.2rem; padding-bottom: 5rem; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 2rem; }
+.eyebrow { color: #7164bb; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+.page-heading h1 { margin: 0.55rem 0 0.45rem; color: var(--text); font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.06em; }
+.page-heading p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.registrations-summary { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.1rem; padding: 1rem 1.2rem; border: 1px solid #e8e4fc; border-radius: 11px; background: #f7f6ff; }
+.summary-icon { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 9px; background: #e8e4ff; color: #6254c2; font-weight: 800; }
+.registrations-summary strong,.registrations-summary small { display: block; }
+.registrations-summary strong { color: var(--text); font-size: 0.86rem; }
+.registrations-summary small { margin-top: 0.2rem; color: var(--muted); font-size: 0.75rem; }
+.registration-list { display: grid; gap: 0.8rem; }
+.registration-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: #fff; transition: box-shadow 160ms ease, transform 160ms ease; }
+.registration-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.registration-card__icon { display: grid; width: 50px; height: 50px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: #f0edff; color: #725dd3; font-size: 1.4rem; }
+.registration-card__details { flex: 1; min-width: 0; }
+.registration-card__label { color: #8074c2; font-size: 0.65rem; font-weight: 750; letter-spacing: 0.12em; }
+.registration-card h2 { overflow: hidden; margin: 0.28rem 0; color: var(--text); font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+.registration-card p { margin: 0; color: var(--muted); font-size: 0.78rem; }
+.button--danger-outline { border: 1px solid #f0d4d2; background: #fff; color: #b64742; }
+.button--danger-outline:hover:not(:disabled) { border-color: #e6aaa6; background: #fff6f5; }
+.button--danger-outline:disabled { opacity: 0.65; cursor: wait; }
+.empty-state { display: grid; min-height: 310px; align-content: center; justify-items: center; padding: 2rem; border: 1px dashed #d9d8e6; border-radius: 14px; text-align: center; }
+.empty-state__icon { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 13px; background: #f1efff; color: var(--primary); font-size: 1.3rem; }
+.empty-state h2 { margin: 1rem 0 0.45rem; font-size: 1.2rem; letter-spacing: -0.03em; }
+.empty-state p { max-width: 460px; margin: 0 0 1.1rem; color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+.empty-state--error .empty-state__icon { background: #fff0ef; color: #c2413b; }
+.registration-skeleton { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; }
+.registration-skeleton > span { width: 50px; height: 50px; border-radius: 12px; }
+.registration-skeleton > div { display: grid; flex: 1; gap: 0.6rem; }
+.registration-skeleton i,.registration-skeleton > b,.registration-skeleton > span { display: block; background: linear-gradient(90deg, #eeeef4 25%, #f7f7fa 40%, #eeeef4 60%); background-size: 300% 100%; animation: shimmer 1.4s ease infinite; }
+.registration-skeleton i { width: min(280px, 90%); height: 12px; border-radius: 5px; }
+.registration-skeleton i:last-child { width: min(180px, 60%); }
+.registration-skeleton > b { width: 130px; height: 35px; border-radius: 8px; }
+@keyframes shimmer { to { background-position: -150% 0; } }
+@media (max-width: 620px) {
+  .page-shell { width: calc(100% - 2rem); }
+  .registrations-page { padding-top: 2.7rem; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .registration-card { flex-wrap: wrap; padding: 1rem; }
+  .registration-card__details { flex-basis: calc(100% - 66px); }
+  .registration-card > button { width: 100%; }
+}
